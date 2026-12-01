@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order Demo</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#e5e7eb;color:#0f172a}.w{max-width:430px;margin:0 auto;min-height:100vh;background:#fff}
+.top{position:sticky;top:0;z-index:2}.dm{background:#fef3c7;text-align:center;padding:6px;font-size:12px;font-weight:600}.tabs{display:flex}.tabs button{flex:1;border:0;padding:12px;font:600 14px system-ui;background:#e2e8f0;cursor:pointer}.tabs button.on{background:#0f766e;color:#fff}.tabs #t1.on{background:#2563eb}
+.p{padding:12px;min-height:80vh}#c{background:#f1ede4}#a{background:#eef2ff}.m{background:#fff;border-radius:10px;padding:9px 11px;margin:7px 0;width:fit-content;max-width:85%;white-space:pre-line}.me{margin-left:auto;background:#ccfbf1}
+.card{background:#fff;border-radius:14px;padding:13px;margin:9px 0}label{display:block;font-size:12px;color:#64748b;margin-top:8px}input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.b{border:0;border-radius:9px;padding:10px 13px;margin:8px 6px 0 0;background:#2563eb;color:#fff;font:600 14px system-ui;cursor:pointer}.g{background:#64748b}.tag{background:#f59e0b;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}.red{color:#dc2626;font-weight:700}[hidden]{display:none}</style></head><body><div class="w">
+<div class="top"><div class="dm">DEMO · Not real WhatsApp · Orders ARE saved in the live app</div></div>
+<div class="p" id="c"><form class="card" id="lf"><b>Connect demo to the app</b><label>App email</label><input id="em" type="email" required><label>Password</label><input id="pw" type="password" required><button class="b">Connect</button><div class="red" id="er"></div></form></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{initializeFirestore,doc,getDoc,setDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyCsQy3f5zARt9FW_1PNmvZuC4iPOJzj1sM",authDomain:"lpgdms.firebaseapp.com",projectId:"lpgdms",storageBucket:"lpgdms.firebasestorage.app",messagingSenderId:"1025952882462",appId:"1:1025952882462:web:e7a454817cc475c6c2b30f"},'wademo'),auth=getAuth(app),db=initializeFirestore(app,{});
+const $=i=>document.getElementById(i);let me,customers=[],stop=null;
+function say(t,mine){const d=document.createElement('div');d.className='m'+(mine?' me':'');d.textContent=t;$('c').appendChild(d);scrollTo(0,document.body.scrollHeight)}
+const add=h=>$('c').insertAdjacentHTML('beforeend',h);
+$('lf').onsubmit=async e=>{e.preventDefault();$('er').textContent='Connecting…';
+try{await setPersistence(auth,inMemoryPersistence);const email=$('em').value.trim(),c=await signInWithEmailAndPassword(auth,email,$('pw').value);
+const u=(await getDoc(doc(db,'users',c.user.uid))).data();if(!u||u.status!=='Active')throw new Error('This login is not active in the app');me={email:c.user.email,role:u.role};
+let started=false;onSnapshot(collection(db,'customers'),s=>{customers=s.docs.map(d=>d.data()).filter(x=>x.status==='Active');if(started)return;
+if(!customers.length){$('er').textContent='Add an Active customer in the app first';return}started=true;start()},x=>$('er').textContent=x.message)}
+catch(x){$('er').textContent=x.message}};
+function start(){if(stop){stop();stop=null}$('c').innerHTML='';add('<button class="b" id="hi">Send "Hi, need cylinders"</button>');$('hi').onclick=hi}
+function hi(){$('hi').remove();say('Hi, need cylinders',true);say('Welcome. Please fill the order form.');
+add('<form class="card" id="f"><b>New cylinder order</b><label>Customer (demo only)</label><select id="cu"></select><label>Cylinder size</label><select id="sz"><option>19 kg</option><option>33 kg</option><option>47.5 kg</option><option>425 kg</option></select><label>Quantity</label><input id="q" type="number" min="1" step="1" value="5" required><button class="b">Submit order</button><div class="red" id="fe"></div></form>');
+customers.forEach(c=>$('cu').add(new Option(c.name,c.name)));$('f').onsubmit=send}
+async function send(e){e.preventDefault();const btn=$('f').querySelector('button');btn.disabled=true;
+const id='O-WA'+Date.now().toString(36).toUpperCase(),o={id,customer:$('cu').value,sku:$('sz').value,qty:+$('q').value,empties:'',status:'Pending Approval',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})};
+try{await setDoc(doc(db,'orders',id),o)}catch(x){btn.disabled=false;$('fe').textContent='Not saved: '+x.message;return}
+const aid=Date.now()+'-wa';setDoc(doc(db,'audit',aid),{id:aid,t:new Date().toISOString(),u:me.email,role:me.role,a:'Created orders '+id+' (WhatsApp demo)'}).catch(x=>console.warn(x.message));
+$('f').remove();say('✔ Order form submitted',true);say(`Order received\nNo: ${id}\n${o.sku} × ${o.qty}\nStatus: Pending approval`);
+add('<button class="b g" id="again">New demo order</button>');$('again').onclick=start;
+let last=o.status;stop=onSnapshot(doc(db,'orders',id),s=>{if(!s.exists())return;const st=s.data().status;if(st===last)return;last=st;say(`Your order ${id} is now: ${st}`)})}
+</script></body></html>

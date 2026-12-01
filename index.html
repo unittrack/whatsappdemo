@@ -1,33 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order Demo</title><style>*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#e5e7eb;color:#0f172a}.w{max-width:430px;margin:0 auto;min-height:100vh;background:#fff}
-.top{position:sticky;top:0;z-index:2}.dm{background:#fef3c7;text-align:center;padding:6px;font-size:12px;font-weight:600}.tabs{display:flex}.tabs button{flex:1;border:0;padding:12px;font:600 14px system-ui;background:#e2e8f0;cursor:pointer}.tabs button.on{background:#0f766e;color:#fff}.tabs #t1.on{background:#2563eb}
-.p{padding:12px;min-height:80vh}#c{background:#f1ede4}#a{background:#eef2ff}.m{background:#fff;border-radius:10px;padding:9px 11px;margin:7px 0;width:fit-content;max-width:85%;white-space:pre-line}.me{margin-left:auto;background:#ccfbf1}
-.card{background:#fff;border-radius:14px;padding:13px;margin:9px 0}label{display:block;font-size:12px;color:#64748b;margin-top:8px}input,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-.b{border:0;border-radius:9px;padding:10px 13px;margin:8px 6px 0 0;background:#2563eb;color:#fff;font:600 14px system-ui;cursor:pointer}.g{background:#64748b}.tag{background:#f59e0b;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}.red{color:#dc2626;font-weight:700}[hidden]{display:none}</style></head><body><div class="w">
-<div class="top"><div class="dm">DEMO · Not real WhatsApp · Orders ARE saved in the live app</div></div>
-<div class="p" id="c"><form class="card" id="lf"><b>Connect demo to the app</b><label>App email</label><input id="em" type="email" required><label>Password</label><input id="pw" type="password" required><button class="b">Connect</button><div class="red" id="er"></div></form></div></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp Order Demo</title><style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,-apple-system,sans-serif;background:#d1d5db;color:#111b21}
+.w{max-width:430px;margin:0 auto;min-height:100vh;background:#efeae2;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:2}.dm{background:#fef3c7;text-align:center;padding:5px;font-size:12px;font-weight:600}
+.hd{background:#0f766e;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}.av{width:38px;height:38px;border-radius:50%;background:#fff;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.hd b{display:block;font-size:16px}.hd small{opacity:.85}
+#c{padding:12px;flex:1}
+.m{background:#fff;border-radius:10px;padding:8px 11px;margin:6px 0;width:fit-content;max-width:85%;white-space:pre-line;box-shadow:0 1px 1px rgba(0,0,0,.08);line-height:1.4}
+.me{margin-left:auto;background:#d9fdd3}.m time{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}
+.sys{text-align:center;margin:14px 0 6px;font-size:12px;color:#54656f}.sys span{background:#fff;padding:4px 10px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.staff{background:#eef2ff;border-left:4px solid #2563eb}
+.card{background:#fff;border-radius:14px;padding:14px;margin:8px 0;box-shadow:0 1px 2px rgba(0,0,0,.1)}.card>b{font-size:15px}
+label{display:block;font-size:12px;color:#54656f;margin-top:10px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.b{border:0;border-radius:9px;padding:11px 14px;margin-top:12px;background:#0f766e;color:#fff;font:600 14px system-ui;cursor:pointer;width:100%}.b:disabled{opacity:.6}.g{background:#64748b}
+.red{color:#dc2626;font-weight:600;margin-top:6px;min-height:18px}.hint{font-size:12px;color:#667781;margin-top:3px}[hidden]{display:none}
+</style></head><body><div class="w">
+<div class="top"><div class="dm">DEMO · Not real WhatsApp · Orders ARE saved in the live app</div>
+<div class="hd"><div class="av">🔥</div><div><b id="dn">Your Gas Dealership</b><small>Business chat</small></div></div></div>
+<div id="c"><form class="card" id="lf"><b>Connect demo to the app</b><div class="hint">Sign in with a staff login that has Orders access. Real customers will never need a login. This step is for the demo only.</div>
+<label>App email</label><input id="em" type="email" required autocomplete="off"><label>Password</label><input id="pw" type="password" required autocomplete="off"><button class="b">Connect</button><div class="red" id="er"></div></form></div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{initializeFirestore,doc,getDoc,setDoc,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCsQy3f5zARt9FW_1PNmvZuC4iPOJzj1sM",authDomain:"lpgdms.firebaseapp.com",projectId:"lpgdms",storageBucket:"lpgdms.firebasestorage.app",messagingSenderId:"1025952882462",appId:"1:1025952882462:web:e7a454817cc475c6c2b30f"},'wademo'),auth=getAuth(app),db=initializeFirestore(app,{});
-const $=i=>document.getElementById(i);let me,customers=[],stop=null;
-function say(t,mine){const d=document.createElement('div');d.className='m'+(mine?' me':'');d.textContent=t;$('c').appendChild(d);scrollTo(0,document.body.scrollHeight)}
-const add=h=>$('c').insertAdjacentHTML('beforeend',h);
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SKUS=['19 kg','33 kg','47.5 kg','425 kg'],SLOTS=['Morning (9–12)','Afternoon (12–4)','Evening (4–8)'];
+const ist=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),nice=d=>new Date(d+'T12:00:00+05:30').toLocaleDateString('en-IN',{day:'2-digit',month:'short',timeZone:'Asia/Kolkata'});
+const now=()=>new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+const ST={'Approved':'✅ Your order is approved. We will dispatch it soon.','On Hold':'⏸ Your order is on hold. Our team will call you.','Dispatched':'🚚 Your order is dispatched. It will reach you shortly.','Delivered':'📦 Your order is delivered. Thank you!','Cancelled':'❌ Your order was cancelled. Please call us for help.','Pending Approval':'Your order is waiting for approval.'};
+let me,customers=[],cust=null,stop=null,started=false;
+function say(t,mine,cls){const d=document.createElement('div');d.className='m'+(mine?' me':'')+(cls?' '+cls:'');d.textContent=t;const tm=document.createElement('time');tm.textContent=now()+(mine?' ✓✓':'');d.appendChild(tm);$('c').appendChild(d);scrollTo(0,document.body.scrollHeight)}
+const sys=t=>add(`<div class="sys"><span>${esc(t)}</span></div>`);
+const add=h=>{$('c').insertAdjacentHTML('beforeend',h);scrollTo(0,document.body.scrollHeight)};
 $('lf').onsubmit=async e=>{e.preventDefault();$('er').textContent='Connecting…';
-try{await setPersistence(auth,inMemoryPersistence);const email=$('em').value.trim(),c=await signInWithEmailAndPassword(auth,email,$('pw').value);
+try{await setPersistence(auth,inMemoryPersistence);const c=await signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value);
 const u=(await getDoc(doc(db,'users',c.user.uid))).data();if(!u||u.status!=='Active')throw new Error('This login is not active in the app');me={email:c.user.email,role:u.role};
-let started=false;onSnapshot(collection(db,'customers'),s=>{customers=s.docs.map(d=>d.data()).filter(x=>x.status==='Active');if(started)return;
-if(!customers.length){$('er').textContent='Add an Active customer in the app first';return}started=true;start()},x=>$('er').textContent=x.message)}
-catch(x){$('er').textContent=x.message}};
-function start(){if(stop){stop();stop=null}$('c').innerHTML='';add('<button class="b" id="hi">Send "Hi, need cylinders"</button>');$('hi').onclick=hi}
-function hi(){$('hi').remove();say('Hi, need cylinders',true);say('Welcome. Please fill the order form.');
-add('<form class="card" id="f"><b>New cylinder order</b><label>Customer (demo only)</label><select id="cu"></select><label>Cylinder size</label><select id="sz"><option>19 kg</option><option>33 kg</option><option>47.5 kg</option><option>425 kg</option></select><label>Quantity</label><input id="q" type="number" min="1" step="1" value="5" required><button class="b">Submit order</button><div class="red" id="fe"></div></form>');
-customers.forEach(c=>$('cu').add(new Option(c.name,c.name)));$('f').onsubmit=send}
-async function send(e){e.preventDefault();const btn=$('f').querySelector('button');btn.disabled=true;
-const id='O-WA'+Date.now().toString(36).toUpperCase(),o={id,customer:$('cu').value,sku:$('sz').value,qty:+$('q').value,empties:'',status:'Pending Approval',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})};
-try{await setDoc(doc(db,'orders',id),o)}catch(x){btn.disabled=false;$('fe').textContent='Not saved: '+x.message;return}
+getDoc(doc(db,'settings','main')).then(s=>{if(s.exists()&&s.data().name)$('dn').textContent=s.data().name}).catch(()=>{});
+onSnapshot(collection(db,'customers'),s=>{customers=s.docs.map(d=>d.data()).filter(x=>x.status==='Active').sort((a,b)=>String(a.name).localeCompare(b.name));if(started)return;
+if(!customers.length){$('er').textContent='Add an Active customer in the app first';return}started=true;pick()},x=>$('er').textContent=x.message)}
+catch(x){$('er').textContent=/invalid|password|user/i.test(x.code||'')?'Invalid email or password':x.message}};
+/* In the real setup the customer is found from their WhatsApp number. Here you pick one. */
+function pick(){if(stop){stop();stop=null}$('c').innerHTML='';
+add(`<div class="card"><b>Demo setup</b><div class="hint">In the real WhatsApp setup, the customer is recognised from their phone number. For this demo, choose who is messaging.</div><label>Customer</label><select id="cu">${customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="b" id="go">Start chat as this customer</button></div>`);
+$('go').onclick=()=>{cust=customers.find(c=>c.id===$('cu').value);$('c').innerHTML='';add('<button class="b" id="hi">Send "Hi, need cylinders"</button>');$('hi').onclick=hi}}
+function hi(){$('hi').remove();say('Hi, need cylinders',true);say(`Welcome, ${cust.name}. Please fill the order form.`);
+const today=ist(Date.now()),saved=String(cust.address||'').trim();
+add(`<form class="card" id="f"><b>New cylinder order</b>
+<div class="row"><div><label>Cylinder size</label><select id="sz">${SKUS.map(s=>`<option>${s}</option>`).join('')}</select></div><div><label>Quantity</label><input id="q" type="number" min="1" max="500" step="1" value="5" required></div></div>
+<div class="row"><div><label>Required date</label><input id="nd" type="date" min="${today}" value="${today}" required></div><div><label>Time slot</label><select id="sl">${SLOTS.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
+<label>Delivery address</label><select id="as">${saved?`<option value="saved">Saved: ${esc(saved)}</option>`:''}<option value="new">${saved?'Other address':'Enter address'}</option></select>
+<input id="an" placeholder="Building, street, area" maxlength="150" ${saved?'hidden':''}>
+<label>Empty cylinders to return</label><input id="ee" type="number" min="0" max="500" step="1" value="5"><div class="hint">How many empties you will hand over at delivery.</div>
+<label>Remarks (optional)</label><input id="rm" maxlength="120" placeholder="e.g. Call before delivery">
+<button class="b">Submit order</button><div class="red" id="fe"></div></form>`);
+$('as').onchange=()=>{$('an').hidden=$('as').value!=='new';if(!$('an').hidden)$('an').focus()};
+$('q').oninput=()=>{$('ee').value=$('q').value};
+$('f').onsubmit=send}
+async function send(e){e.preventDefault();const fe=$('fe'),btn=$('f').querySelector('button');
+const qty=+$('q').value,emp=+$('ee').value,need=$('nd').value,addr=$('as').value==='saved'?String(cust.address||'').trim():$('an').value.trim();
+if(!Number.isInteger(qty)||qty<1||qty>500)return fe.textContent='Quantity must be a whole number from 1 to 500';
+if(!Number.isInteger(emp)||emp<0)return fe.textContent='Empties must be 0 or more';
+if(!need||need<ist(Date.now()))return fe.textContent='Choose today or a later date';
+if(!addr)return fe.textContent='Please enter the delivery address';
+const c=customers.find(x=>x.id===cust.id);if(!c)return fe.textContent='Sorry, this account cannot order right now. Please call us.';
+btn.disabled=true;fe.textContent='';
+const id='O-WA'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+const o={id,cid:c.id,customer:c.name,src:'WhatsApp',sku:$('sz').value,qty,loc:'',status:'Pending Approval',empties:'',date:ist(Date.now()),need,slot:$('sl').value,addr,expEmpt:emp,remarks:$('rm').value.trim(),ct:new Date().toISOString()};
+try{await setDoc(doc(db,'orders',id),o)}catch(x){btn.disabled=false;fe.textContent='Not saved: '+x.message;return}
 const aid=Date.now()+'-wa';setDoc(doc(db,'audit',aid),{id:aid,t:new Date().toISOString(),u:me.email,role:me.role,a:'Created orders '+id+' (WhatsApp demo)'}).catch(x=>console.warn(x.message));
-$('f').remove();say('✔ Order form submitted',true);say(`Order received\nNo: ${id}\n${o.sku} × ${o.qty}\nStatus: Pending approval`);
-add('<button class="b g" id="again">New demo order</button>');$('again').onclick=start;
-let last=o.status;stop=onSnapshot(doc(db,'orders',id),s=>{if(!s.exists())return;const st=s.data().status;if(st===last)return;last=st;say(`Your order ${id} is now: ${st}`)})}
+$('f').remove();say('✔ Order form submitted',true);
+say(`Order received\nNo: ${id}\n${o.sku} × ${o.qty}\n${nice(need)}, ${o.slot}\nStatus: Pending approval`);
+sys('Message to staff (simulated)');
+say(`New order ${id}\n${o.customer}\n${o.sku} × ${o.qty}, ${nice(need)} ${o.slot.split(' ')[0].toLowerCase()}\nDeliver to: ${addr}${o.remarks?'\nNote: '+o.remarks:''}\nPlease approve in the app.`,false,'staff');
+sys('Customer chat');
+add('<button class="b g" id="again">New demo order</button>');$('again').onclick=pick;
+let last=o.status;stop=onSnapshot(doc(db,'orders',id),s=>{if(!s.exists()){say(`Your order ${id} was removed. Please call us if this is a mistake.`);return}const st=s.data().status;if(st===last)return;last=st;const b=$('again');say(`${id}: ${ST[st]||'Status: '+st}`);if(b)$('c').appendChild(b)})}
 </script></body></html>
